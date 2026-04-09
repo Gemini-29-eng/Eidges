@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Eidges</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b0f19;
+  color: white;
+}
+
+header {
+  padding: 20px;
+  text-align: center;
+  background: #111827;
+  font-size: 28px;
+  font-weight: bold;
+  color: #4ade80;
+}
+
+#container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 15px;
+  padding: 20px;
+}
+
+.card {
+  background: #111827;
+  padding: 15px;
+  border-radius: 15px;
+  transition: 0.2s;
+}
+
+.card:hover {
+  transform: scale(1.02);
+  background: #1f2937;
+}
+
+h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+a {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+button {
+  background: #4ade80;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #22c55e;
+}
+</style>
+</head>
+
+<body>
+
+<header>⚡ EIDGES - Info en temps réel</header>
+
+<div style="text-align:center; margin:20px;">
+  <button onclick="loadNews()">🔄 Actualiser les infos</button>
+</div>
+
+<div id="container"></div>
+
+<script>
+// Sources RSS publiques (gratuites)
+const feeds = [
+  "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+  "https://feeds.bbci.co.uk/news/rss.xml"
+];
+
+// API gratuite pour convertir RSS → JSON
+const API = "https://api.rss2json.com/v1/api.json?rss_url=";
+
+async function loadNews() {
+  const container = document.getElementById("container");
+  container.innerHTML = "Chargement...";
+
+  let allItems = [];
+
+  for (let url of feeds) {
+    try {
+      let res = await fetch(API + encodeURIComponent(url));
+      let data = await res.json();
+
+      if (data.items) {
+        allItems = allItems.concat(data.items);
+      }
+    } catch (e) {
+      console.log("Erreur source:", url);
+    }
+  }
+
+  container.innerHTML = "";
+
+  allItems.slice(0, 12).forEach(item => {
+    let div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <h3>${item.title}</h3>
+      <p>${item.pubDate ? item.pubDate.substring(0, 16) : ""}</p>
+      <a href="${item.link}" target="_blank">Lire l'article →</a>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+// Chargement automatique
+loadNews();
+</script>
+
+</body>
+</html>
